@@ -73,6 +73,14 @@ class JailbreakRootDetection {
   Future<bool> get isJailBroken async =>
       await methodChannel.invokeMethod<bool>('isJailBroken') ?? false;
 
+  /// Returns a human-readable, multi-line report of every check (jailbreak,
+  /// Cydia, Frida, reverse engineering, proxy, debugger, real device) along
+  /// with the reason each one failed.
+  ///
+  /// Support iOS only. Throws a [MissingPluginException] on Android.
+  Future<String> get checkAllDetailed async =>
+      await methodChannel.invokeMethod<String>('checkAllDetailed') ?? '';
+
   /// Support iOS and Android
   Future<bool> get isRealDevice async =>
       await methodChannel.invokeMethod<bool>('isRealDevice') ?? false;

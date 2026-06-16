@@ -26,6 +26,47 @@ extension UIDevice {
             return JailBrokenHelper.canEditSystemFiles()
         }
     }
+
+    var jailBrokenDetailed: (isJailBroken: Bool, reasons: [String]) {
+        if UIDevice.current.isSimulator {
+            return (false, ["Skipped: running on iOS Simulator"])
+        }
+
+        var reasons: [String] = []
+        var isJailBroken = false
+
+        if JailBrokenHelper.hasCydiaInstalled() {
+            reasons.append("Found: Cydia URL scheme can be opened")
+            isJailBroken = true
+        } else {
+            reasons.append("Not found: Cydia URL scheme")
+        }
+
+        let suspiciousApps = JailBrokenHelper.suspiciousAppsFound()
+        if !suspiciousApps.isEmpty {
+            reasons.append("Found suspicious apps: \(suspiciousApps.joined(separator: ", "))")
+            isJailBroken = true
+        } else {
+            reasons.append("Not found: suspicious apps")
+        }
+
+        let suspiciousPaths = JailBrokenHelper.suspiciousSystemPathsFound()
+        if !suspiciousPaths.isEmpty {
+            reasons.append("Found suspicious system paths: \(suspiciousPaths.joined(separator: ", "))")
+            isJailBroken = true
+        } else {
+            reasons.append("Not found: suspicious system paths")
+        }
+
+        if JailBrokenHelper.canEditSystemFiles() {
+            reasons.append("Found: able to write files outside the sandbox")
+            isJailBroken = true
+        } else {
+            reasons.append("Not found: sandbox escape")
+        }
+
+        return (isJailBroken, reasons)
+    }
 }
 
 private struct JailBrokenHelper {
@@ -34,21 +75,19 @@ private struct JailBrokenHelper {
     }
     
     static func isContainsSuspiciousApps() -> Bool {
-        for path in suspiciousAppsPathToCheck {
-            if FileManager.default.fileExists(atPath: path) {
-                return true
-            }
-        }
-        return false
+        return !suspiciousAppsFound().isEmpty
     }
-    
+
     static func isSuspiciousSystemPathsExists() -> Bool {
-        for path in suspiciousSystemPathsToCheck {
-            if FileManager.default.fileExists(atPath: path) {
-                return true
-            }
-        }
-        return false
+        return !suspiciousSystemPathsFound().isEmpty
+    }
+
+    static func suspiciousAppsFound() -> [String] {
+        return suspiciousAppsPathToCheck.filter { FileManager.default.fileExists(atPath: $0) }
+    }
+
+    static func suspiciousSystemPathsFound() -> [String] {
+        return suspiciousSystemPathsToCheck.filter { FileManager.default.fileExists(atPath: $0) }
     }
     
     static func canEditSystemFiles() -> Bool {

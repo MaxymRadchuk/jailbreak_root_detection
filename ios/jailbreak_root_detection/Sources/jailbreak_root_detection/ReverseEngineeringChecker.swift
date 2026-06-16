@@ -14,32 +14,45 @@ class ReverseEngineeringChecker {
 
     struct ReverseEngineeringStatus {
         let passed: Bool
+        let reasons: [String]
     }
 
     static func amIReverseEngineered() -> Bool {
         return !performChecks().passed
     }
-  
+
+    static func amIReverseEngineeredDetailed() -> (result: Bool, reasons: [String]) {
+        let status = performChecks()
+        return (!status.passed, status.reasons)
+    }
+
     private static func performChecks() -> ReverseEngineeringStatus {
         var passed = true
-        var result: CheckResult = (true, "")
-        
+        var reasons: [String] = []
+
         for check in FailedCheck.allCases {
+            let result: CheckResult
+            let notFoundMessage: String
+
             switch check {
             case .existenceOfSuspiciousFiles:
                 result = checkExistenceOfSuspiciousFiles()
+                notFoundMessage = "Not found: suspicious files"
             case .dyld:
                 result = checkDYLD()
+                notFoundMessage = "Not found: suspicious loaded libraries"
             case .openedPorts:
                 result = checkOpenedPorts()
+                notFoundMessage = "Not found: open suspicious ports"
             default:
               continue
             }
 
             passed = passed && result.passed
+            reasons.append(result.passed ? notFoundMessage : result.failMessage)
         }
 
-        return ReverseEngineeringStatus(passed: passed)
+        return ReverseEngineeringStatus(passed: passed, reasons: reasons)
     }
 
     private static func checkDYLD() -> CheckResult {

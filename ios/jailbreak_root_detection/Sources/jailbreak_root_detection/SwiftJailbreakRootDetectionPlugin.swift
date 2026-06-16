@@ -57,6 +57,9 @@ public class SwiftJailbreakRootDetectionPlugin: NSObject, FlutterPlugin {
         case "isJailBroken":
             result(self.jailbreakRootDetection?.checkJailBroken())
             break
+        case "checkAllDetailed":
+            result(self.jailbreakRootDetection?.checkAllDetailed())
+            break
         case "isRealDevice":
             result(self.jailbreakRootDetection?.checkRealDevice())
             break

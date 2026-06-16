@@ -9,13 +9,29 @@ import Foundation
 
 
 class FridaChecker {
-    
+
     static func isFound() -> Bool {
-        let fridaServerFile = FileManager.default.fileExists(atPath: "/usr/bin/frida-server")
-        let fridaLibraryFile = FileManager.default.fileExists(atPath: "/usr/lib/libfrida-core.dylib")
-        if fridaServerFile || fridaLibraryFile {
-            return true
+        return isFoundDetailed().found
+    }
+
+    static func isFoundDetailed() -> (found: Bool, reasons: [String]) {
+        var reasons: [String] = []
+        var found = false
+
+        if FileManager.default.fileExists(atPath: "/usr/bin/frida-server") {
+            reasons.append("Found: /usr/bin/frida-server")
+            found = true
+        } else {
+            reasons.append("Not found: /usr/bin/frida-server")
         }
-        return false
+
+        if FileManager.default.fileExists(atPath: "/usr/lib/libfrida-core.dylib") {
+            reasons.append("Found: /usr/lib/libfrida-core.dylib")
+            found = true
+        } else {
+            reasons.append("Not found: /usr/lib/libfrida-core.dylib")
+        }
+
+        return (found, reasons)
     }
 }
