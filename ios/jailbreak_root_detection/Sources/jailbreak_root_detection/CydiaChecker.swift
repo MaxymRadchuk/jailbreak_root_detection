@@ -14,6 +14,10 @@ class CydiaChecker {
     }
 
     static func isFoundDetailed() -> (found: Bool, reasons: [String]) {
+        #if targetEnvironment(macCatalyst)
+            return (false, ["Skipped: running on Mac"])
+        #endif
+
         var reasons: [String] = []
         var found = false
 
